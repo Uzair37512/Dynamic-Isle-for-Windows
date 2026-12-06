@@ -1,0 +1,18 @@
+# Dependencies & caches
+node_modules/
+native/__pycache__/
+*.pyc
+*.pyo
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+tmp_*.txt
+.DS_Store
+Thumbs.db
+
+# Shortcuts & optional packaged builds
+*.lnk
+dist/
+out/
+build/

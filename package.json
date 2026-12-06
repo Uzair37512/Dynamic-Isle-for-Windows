@@ -1,0 +1,13 @@
+{
+  "name": "dynamic-island-windows",
+  "productName": "Dynamic Isle for Windows",
+  "version": "1.0.0",
+  "description": "Dynamic Isle for Windows overlay with media controls, quick sites, system monitor, quick controls, clipboard, file shelf, focus timer, and live themes.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

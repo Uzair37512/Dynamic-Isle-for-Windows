@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Isle for Windows</title>
+  <link rel="stylesheet" href="island.css" />
+</head>
+<body>
+  <div id="stage">
+    <div id="island" class="collapsed" data-tab="music">
+      <div id="ambientGlow" class="ambient-glow"></div>
+
+      <!-- Collapsed Pill View -->
+      <div id="collapsedView" class="collapsed-view">
+        <div class="collapsed-left">
+          <div id="miniArt" class="mini-art"></div>
+          <span id="miniTimer" class="mini-timer hidden">25:00</span>
+        </div>
+        <div id="miniTitle" class="mini-title"></div>
+        <div id="visualizer" class="visualizer">
+          <span class="vbar"></span>
+          <span class="vbar"></span>
+          <span class="vbar"></span>
+          <span class="vbar"></span>
+        </div>
+        <div id="miniNotifPopup" class="mini-notif-popup hidden">
+          <div id="miniNotifIcon" class="mini-notif-icon"></div>
+          <div class="mini-notif-copy">
+            <span id="miniNotifApp" class="mini-notif-app"></span>
+            <span id="miniNotifText" class="mini-notif-text"></span>
+          </div>
+          <span class="mini-notif-pill" title="Notification">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Expanded Island View -->
+      <div id="expandedView" class="expanded-view">
+        <!-- Top Navigation Bar -->
+        <div class="tab-bar">
+          <div class="tab-icons" id="tabButtons">
+            <button class="tab-btn active" data-tab="music" title="Music">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="sites" title="Quick Sites">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19"/><path d="M12 2.5a14.5 14.5 0 0 0 0 19"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="notifications" title="Notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span id="notifBadge" class="notif-badge hidden"></span>
+            </button>
+            <button class="tab-btn" data-tab="files" title="File Stash">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="clipboard" title="Clipboard History">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="widgets" title="Widgets">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1.7"/><rect width="7" height="7" x="14" y="3" rx="1.7"/><rect width="7" height="7" x="14" y="14" rx="1.7"/><rect width="7" height="7" x="3" y="14" rx="1.7"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="controls" title="Quick Controls">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="apps" title="App Launcher">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="3.5" height="3.5" rx="0.9"/><rect x="10.25" y="4" width="3.5" height="3.5" rx="0.9"/><rect x="16.5" y="4" width="3.5" height="3.5" rx="0.9"/><rect x="4" y="10.25" width="3.5" height="3.5" rx="0.9"/><rect x="10.25" y="10.25" width="3.5" height="3.5" rx="0.9"/><rect x="16.5" y="10.25" width="3.5" height="3.5" rx="0.9"/><rect x="4" y="16.5" width="3.5" height="3.5" rx="0.9"/><rect x="10.25" y="16.5" width="3.5" height="3.5" rx="0.9"/><rect x="16.5" y="16.5" width="3.5" height="3.5" rx="0.9"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="notes" title="Quick Notes">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            </button>
+            <button class="tab-btn" data-tab="audio" title="Audio Devices">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+            </button>
+            <span class="tab-divider"></span>
+            <button class="tab-action-btn" id="btnSettings" title="Settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="tab-right-actions">
+            <button class="tab-action-btn" id="btnPin" title="Pin Island Open">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+            </button>
+            <button class="tab-action-btn" id="btnThemes" title="Appearance & Themes">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="panels">
+          <!-- 1. Music Panel -->
+          <section class="panel active" data-panel="music">
+            <div id="musicSlideStage" class="music-top" title="Hold & slide horizontally to switch recent sounds">
+              <div class="album-wrap">
+                <div id="albumArt" class="album-art"></div>
+                <div id="sourceBadge" class="source-badge spotify" title="Media source">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.62.62 0 0 1-.86.2c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 0 1-.28-1.21c3.82-.87 7.1-.5 9.73 1.11.3.18.39.57.21.86zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.63-1.1 8.15-.57 11.23 1.33.36.22.48.7.26 1.07zm.1-2.83C14.7 8.93 9.37 8.75 6.3 9.69a.94.94 0 1 1-.54-1.8c3.53-1.07 9.4-.86 13.11 1.34a.94.94 0 0 1-.95 1.62z"/></svg>
+                </div>
+              </div>
+              <div class="track-meta">
+                <div id="trackTitle" class="track-title">Connecting Spotify...</div>
+                <div id="trackArtist" class="track-artist">Play Spotify, YouTube, or any audio</div>
+                <div class="track-actions-mini">
+                  <button id="btnOpenSpotify" class="chip-mini" title="Open Spotify">Spotify</button>
+                  <button id="btnPickAudio" class="chip-mini" title="Add local audio tracks">+ Local audio</button>
+                  <button id="btnSwitchTrack" class="chip-mini" title="Built-in ambient player">Built-in</button>
+                </div>
+              </div>
+              <div class="transport">
+                <button id="btnPrev" class="trans-btn" title="Previous">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 12L20 6v12l-9-6zm-9 0l9-6v12l-9-6z"/></svg>
+                </button>
+                <button id="btnPlayPause" class="trans-btn play" title="Play / Pause">
+                  <svg id="iconPause" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>
+                  <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5-13-7.5z"/></svg>
+                </button>
+                <button id="btnNext" class="trans-btn" title="Next">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4 6v12l9-6zm9 0l-9-6v12l9-6z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="music-bottom">
+              <div class="scrub-wrap" id="scrubWrap">
+                <div class="scrub-track">
+                  <div class="scrub-fill" id="scrubFill" style="width: 14%"></div>
+                </div>
+              </div>
+              <div class="time-vol-row">
+                <span id="timeElapsed" class="time-txt">0:22</span>
+                <div class="mini-vol">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <input id="musicVol" type="range" min="0" max="100" value="70" />
+                </div>
+                <span id="timeRemaining" class="time-txt">-2:38</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Quick Sites Panel -->
+          <section class="panel" data-panel="sites">
+            <form id="braveSearchForm" class="brave-search-bar">
+              <svg class="brave-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+              <input id="braveSearchInput" type="text" placeholder="Search Google or enter URL in Brave..." />
+              <button type="submit" class="brave-go-btn" title="Open in Brave">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </form>
+            <div id="sitesGrid" class="sites-grid"></div>
+            <form id="addSiteForm" class="add-site-form hidden">
+              <input id="siteNameInput" type="text" placeholder="Name (e.g. Gmail)" maxlength="24" required />
+              <input id="siteUrlInput" type="text" placeholder="URL (e.g. mail.google.com)" required />
+              <div class="add-site-actions">
+                <button type="submit" class="btn-primary-sm">Save site</button>
+                <button type="button" id="btnCancelSite" class="btn-ghost-sm">Cancel</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- 3. Notifications Panel -->
+          <section class="panel" data-panel="notifications">
+            <div id="notifEmpty" class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <div class="empty-title">No notifications yet</div>
+              <div class="empty-sub">Notifications from your Windows apps and Dynamic Isle appear here.</div>
+            </div>
+            <div id="notifListWrap" class="notif-list-wrap hidden">
+              <div class="panel-header-row">
+                <span>Notifications</span>
+                <button id="btnClearNotifs" class="link-btn">Clear all</button>
+              </div>
+              <div id="notifList" class="scroll-list"></div>
+            </div>
+          </section>
+
+          <!-- 4. File Shelf Panel -->
+          <section class="panel" data-panel="files">
+            <div class="panel-header-row">
+              <span>File Shelf</span>
+              <div>
+                <button id="btnPickFiles" class="link-btn">+ Add files</button>
+                <button id="btnClearFiles" class="link-btn">Clear</button>
+              </div>
+            </div>
+            <div id="fileDropZone" class="file-dropzone">
+              <div id="fileList" class="file-list"></div>
+              <div id="fileEmpty" class="file-empty">Drop any files here to stage, open, or reveal them later.</div>
+            </div>
+          </section>
+
+          <!-- 5. Clipboard History Panel -->
+          <section class="panel" data-panel="clipboard">
+            <div class="panel-header-row">
+              <span>Clipboard History</span>
+              <button id="btnClearClip" class="link-btn">Clear</button>
+            </div>
+            <div id="clipList" class="scroll-list"></div>
+            <div id="clipEmpty" class="empty-state compact">
+              <div class="empty-title">Clipboard empty</div>
+              <div class="empty-sub">Copy text anywhere on Windows and it appears here.</div>
+            </div>
+          </section>
+
+          <!-- 6. Widgets Dashboard Panel -->
+          <section class="panel" data-panel="widgets">
+            <div class="widgets-grid">
+              <!-- Top-left: Calendar -->
+              <div class="w-quad w-cal">
+                <div class="cal-head">
+                  <div class="cal-day-wrap">
+                    <span id="calDate" class="cal-big">5</span>
+                    <div class="cal-month-stack">
+                      <span id="calDow">SAT</span>
+                      <span id="calMonth">DEC</span>
+                    </div>
+                  </div>
+                  <button id="calWeek" class="cal-week-btn" title="Open full calendar">Week 49</button>
+                </div>
+                <div id="calStrip" class="cal-strip"></div>
+              </div>
+
+              <!-- Top-right: Focus Timer -->
+              <div class="w-quad w-focus">
+                <div class="focus-ring-wrap">
+                  <svg class="focus-ring" viewBox="0 0 44 44">
+                    <circle class="ring-bg" cx="22" cy="22" r="18" />
+                    <circle id="focusRingFg" class="ring-fg" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="0" />
+                  </svg>
+                  <span id="focusTimeTxt" class="focus-time-inner">25:00</span>
+                </div>
+                <div class="focus-info">
+                  <div class="focus-title" id="focusPhaseLabel">Focus timer</div>
+                  <div class="focus-sub" id="focusSpecLabel">25 + 5 min</div>
+                  <div class="focus-btns">
+                    <button id="btnFocusPlay" class="focus-play-btn" title="Start / Pause">
+                      <svg id="focusPlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                      <svg id="focusPauseIcon" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+                    </button>
+                    <button id="btnFocusMinus" class="focus-adj-btn" title="Decrease">−</button>
+                    <button id="btnFocusPlus" class="focus-adj-btn" title="Increase">+</button>
+                    <button id="btnFocusReset" class="focus-adj-btn" title="Reset">↺</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom-left: Weather -->
+              <div class="w-quad w-weather" id="weatherCard" title="Click to refresh weather">
+                <div class="weather-top">
+                  <span id="weatherTemp" class="weather-temp">26°</span>
+                  <div id="weatherIcon" class="weather-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                  </div>
+                </div>
+                <div class="weather-bot">
+                  <span id="weatherCond" class="weather-cond">Sunny</span>
+                  <span id="weatherHL" class="weather-hl">H 26°  L 17°</span>
+                </div>
+              </div>
+
+              <!-- Bottom-right: System Monitor -->
+              <div class="w-quad w-sys">
+                <div class="sys-row">
+                  <span class="sys-lbl">CPU</span>
+                  <canvas id="sparkCpu" width="90" height="14"></canvas>
+                  <span id="valCpu" class="sys-val">7%</span>
+                </div>
+                <div class="sys-row">
+                  <span class="sys-lbl">GPU</span>
+                  <canvas id="sparkGpu" width="90" height="14"></canvas>
+                  <span id="valGpu" class="sys-val">0% 41°</span>
+                </div>
+                <div class="sys-row">
+                  <span class="sys-lbl">RAM</span>
+                  <canvas id="sparkRam" width="90" height="14"></canvas>
+                  <span id="valRam" class="sys-val">52%</span>
+                </div>
+                <div class="sys-net">
+                  <span id="valNetRx">↓ 0 B/s</span>
+                  <span id="valNetTx">↑ 0 B/s</span>
+                </div>
+              </div>
+
+              <!-- Center Bell Shortcut -->
+              <button id="btnCenterNotif" class="center-bell-btn" title="Open Notifications">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </button>
+            </div>
+
+            <!-- Full Month Calendar View (toggles on Week tap) -->
+            <div id="fullCalView" class="full-cal-view hidden">
+              <div class="full-cal-head">
+                <div class="fcal-title-wrap">
+                  <span id="fcalTitle" class="fcal-title">December 2026</span>
+                </div>
+                <div class="fcal-nav">
+                  <button id="btnFcalPrev" class="fcal-btn" title="Previous month">‹</button>
+                  <button id="btnFcalToday" class="fcal-btn fcal-today-btn" title="Jump to today">Today</button>
+                  <button id="btnFcalNext" class="fcal-btn" title="Next month">›</button>
+                  <button id="btnFcalClose" class="fcal-btn fcal-close-btn" title="Back to widgets">✕</button>
+                </div>
+              </div>
+              <div id="fcalGrid" class="full-cal-grid"></div>
+            </div>
+          </section>
+
+          <!-- 7. Quick Controls Panel -->
+          <section class="panel" data-panel="controls">
+            <div class="ctrl-layout">
+              <div class="ctrl-sliders">
+                <div class="vslider" id="brightSlider" data-val="80" title="Drag to adjust Brightness">
+                  <span class="vslider-pct" id="brightPct">80%</span>
+                  <div class="vslider-fill" id="brightFill" style="height: 80%"></div>
+                  <svg class="vslider-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </div>
+                <div class="vslider" id="volSlider" data-val="42" title="Drag to adjust Volume">
+                  <span class="vslider-pct" id="volPct">42%</span>
+                  <div class="vslider-fill" id="volFill" style="height: 42%"></div>
+                  <svg class="vslider-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                </div>
+              </div>
+              <div class="ctrl-right">
+                <div class="ctrl-tiles">
+                  <button class="ctrl-tile active-blue" id="tileWifi">
+                    <span class="tile-ico wifi">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+                    </span>
+                    <div class="tile-txt"><b>Wi-Fi</b><span id="wifiSub">On</span></div>
+                  </button>
+                  <button class="ctrl-tile active-blue" id="tileBt">
+                    <span class="tile-ico bt">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+                    </span>
+                    <div class="tile-txt"><b>Bluetooth</b><span id="btSub">On</span></div>
+                  </button>
+                  <button class="ctrl-tile" id="tileNight">
+                    <span class="tile-ico night">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </span>
+                    <div class="tile-txt"><b>Night light</b><span id="nightSub">Off</span></div>
+                  </button>
+                  <button class="ctrl-tile" id="tileFocus">
+                    <span class="tile-ico focus">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                    </span>
+                    <div class="tile-txt"><b>Focus</b><span id="focusSub">Off</span></div>
+                  </button>
+                  <button class="ctrl-tile" id="tileMute">
+                    <span class="tile-ico mute">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                    </span>
+                    <div class="tile-txt"><b>Mute</b><span id="muteSub">Sound on</span></div>
+                  </button>
+                  <button class="ctrl-tile" id="tileBat">
+                    <span class="tile-ico bat">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M11 9l-2 3h3l-2 3"/></svg>
+                    </span>
+                    <div class="tile-txt"><b id="batPct">99%</b><span id="batSub">Plugged in</span></div>
+                  </button>
+                </div>
+                <div class="power-seg" id="powerSeg">
+                  <button class="pseg-btn" data-mode="battery">Battery</button>
+                  <button class="pseg-btn active" data-mode="balanced">Balanced</button>
+                  <button class="pseg-btn" data-mode="performance">Performance</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 8. App Launcher Panel -->
+          <section class="panel" data-panel="apps">
+            <div class="apps-top">
+              <input id="appSearch" type="text" placeholder="Search apps..." />
+            </div>
+            <div id="appsGrid" class="apps-grid"></div>
+          </section>
+
+          <!-- 9. Quick Notes Panel -->
+          <section class="panel" data-panel="notes">
+            <div class="panel-header-row">
+              <span>Quick Notes</span>
+              <div>
+                <button id="btnCopyNotes" class="link-btn">Copy</button>
+                <button id="btnClearNotes" class="link-btn">Clear</button>
+              </div>
+            </div>
+            <textarea id="notesArea" class="notes-area" placeholder="Jot down quick thoughts, links, or tasks..."></textarea>
+          </section>
+
+          <!-- 10. Audio Devices Panel -->
+          <section class="panel" data-panel="audio">
+            <div class="panel-header-row">
+              <span>Audio Output Devices</span>
+              <button id="btnSoundSettings" class="link-btn">Sound settings ↗</button>
+            </div>
+            <div id="audioDevicesList" class="scroll-list"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="island.js"></script>
+</body>
+</html>
