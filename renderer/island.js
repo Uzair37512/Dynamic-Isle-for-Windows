@@ -850,20 +850,66 @@
   const SVG_CLOSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
 
   // --- File Shelf ---
+  let fileSelectMode = false;
+  const selectedFilePaths = new Set();
+
+  function updateFileSelectionUi() {
+    const files = config?.files || [];
+    const existingSet = new Set(files.map((x) => x.path));
+    for (const p of Array.from(selectedFilePaths)) {
+      if (!existingSet.has(p)) selectedFilePaths.delete(p);
+    }
+    const selBtn = document.getElementById('btnSelectFiles');
+    const allBtn = document.getElementById('btnSelectAllFiles');
+    const dragPill = document.getElementById('btnDragSelected');
+
+    if (files.length === 0) {
+      fileSelectMode = false;
+      selectedFilePaths.clear();
+    }
+    selBtn.classList.toggle('active', fileSelectMode);
+    selBtn.textContent = fileSelectMode ? 'Done' : 'Select';
+    selBtn.classList.toggle('hidden', files.length === 0);
+    allBtn.classList.toggle('hidden', !fileSelectMode || files.length === 0);
+    allBtn.textContent = selectedFilePaths.size === files.length && files.length > 0 ? 'None' : 'All';
+
+    if (selectedFilePaths.size > 0) {
+      dragPill.textContent = `Drag ${selectedFilePaths.size} file${selectedFilePaths.size > 1 ? 's' : ''}`;
+      dragPill.classList.remove('hidden');
+    } else {
+      dragPill.classList.add('hidden');
+    }
+  }
+
+  function startDragPaths(paths) {
+    if (!paths || paths.length === 0) return;
+    internalDragOut = true;
+    draggingControl = true;
+    api.startFileDrag(paths.length === 1 ? paths[0] : paths);
+    setTimeout(() => {
+      internalDragOut = false;
+      draggingControl = false;
+    }, 1200);
+  }
+
   function renderFiles() {
     const files = config?.files || [];
     const listEl = document.getElementById('fileList');
     const emptyEl = document.getElementById('fileEmpty');
     listEl.innerHTML = '';
     emptyEl.classList.toggle('hidden', files.length > 0);
+    updateFileSelectionUi();
+
     files.forEach((f, idx) => {
+      const isSelected = selectedFilePaths.has(f.path);
       const card = document.createElement('div');
-      card.className = 'list-item file-card';
+      card.className = 'list-item file-card' + (fileSelectMode ? ' selecting' : '') + (isSelected ? ' selected' : '');
       card.draggable = true;
       card.innerHTML = `
+        ${fileSelectMode ? `<span class="file-select-check">${isSelected ? '✓' : ''}</span>` : ''}
         <div class="list-item-main">
           <div class="list-item-title">${escapeHtml(f.name)}</div>
-          <div class="list-item-sub">${formatSize(f.size)} · Drag out or click</div>
+          <div class="list-item-sub">${formatSize(f.size)} · ${fileSelectMode ? (isSelected ? 'Selected — drag out' : 'Click to select') : 'Drag out or click'}</div>
         </div>
         <div class="file-card-btns">
           <button class="ico-btn btn-copy-file" title="Copy file (Ctrl+V anywhere)">${SVG_COPY}</button>
@@ -873,28 +919,38 @@
       `;
       card.addEventListener('dragstart', (e) => {
         e.preventDefault();
-        internalDragOut = true;
-        draggingControl = true;
-        api.startFileDrag(f.path);
-        setTimeout(() => {
-          internalDragOut = false;
-          draggingControl = false;
-        }, 1200);
+        if (selectedFilePaths.size > 0 && (selectedFilePaths.has(f.path) || fileSelectMode)) {
+          if (!selectedFilePaths.has(f.path)) {
+            selectedFilePaths.add(f.path);
+            renderFiles();
+          }
+          startDragPaths(Array.from(selectedFilePaths));
+        } else {
+          startDragPaths([f.path]);
+        }
       });
       card.addEventListener('click', (e) => {
         if (e.target.closest('.btn-copy-file')) {
-          api.sendNative('copy_file_drop', f.path);
+          const toCopy = selectedFilePaths.size > 0 && selectedFilePaths.has(f.path)
+            ? Array.from(selectedFilePaths)
+            : f.path;
+          api.sendNative('copy_file_drop', toCopy);
           const b = e.target.closest('.btn-copy-file');
           b.innerHTML = SVG_CHECK;
           setTimeout(() => (b.innerHTML = SVG_COPY), 1200);
         } else if (e.target.closest('.btn-rev')) {
           api.showInFolder(f.path);
         } else if (e.target.closest('.btn-rm')) {
+          selectedFilePaths.delete(f.path);
           const next = files.filter((_, i) => i !== idx);
           api.updateConfig({ files: next }).then((c) => {
             config = c;
             renderFiles();
           });
+        } else if (fileSelectMode) {
+          if (selectedFilePaths.has(f.path)) selectedFilePaths.delete(f.path);
+          else selectedFilePaths.add(f.path);
+          renderFiles();
         } else {
           api.openPath(f.path);
         }
@@ -915,7 +971,29 @@
     const items = await api.pickFiles();
     if (items && items.length > 0) addFilesToShelf(items);
   });
+  document.getElementById('btnSelectFiles').addEventListener('click', () => {
+    fileSelectMode = !fileSelectMode;
+    if (!fileSelectMode) selectedFilePaths.clear();
+    renderFiles();
+  });
+  document.getElementById('btnSelectAllFiles').addEventListener('click', () => {
+    const files = config?.files || [];
+    if (selectedFilePaths.size === files.length) {
+      selectedFilePaths.clear();
+    } else {
+      files.forEach((f) => selectedFilePaths.add(f.path));
+    }
+    renderFiles();
+  });
+  document.getElementById('btnDragSelected').addEventListener('dragstart', (e) => {
+    e.preventDefault();
+    if (selectedFilePaths.size > 0) {
+      startDragPaths(Array.from(selectedFilePaths));
+    }
+  });
   document.getElementById('btnClearFiles').addEventListener('click', async () => {
+    fileSelectMode = false;
+    selectedFilePaths.clear();
     config = await api.updateConfig({ files: [] });
     renderFiles();
   });

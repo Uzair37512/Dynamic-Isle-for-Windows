@@ -980,12 +980,14 @@ def handle_command(cmd):
     elif action == "set_clipboard":
         set_clipboard_text(str(val or ""))
     elif action == "copy_file_drop":
-        fp = str(val or "").replace("'", "''")
-        if fp:
+        raw_paths = val if isinstance(val, list) else [val]
+        paths = [str(p or "").replace("'", "''") for p in raw_paths if p]
+        if paths:
+            adds = "; ".join(f"$sc.Add('{p}') | Out-Null" for p in paths)
             ps.run(
                 f"Add-Type -AssemblyName System.Windows.Forms; "
                 f"$sc = New-Object System.Collections.Specialized.StringCollection; "
-                f"$sc.Add('{fp}') | Out-Null; "
+                f"{adds}; "
                 f"[System.Windows.Forms.Clipboard]::SetFileDropList($sc)"
             )
     elif action == "smtc_action":

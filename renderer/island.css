@@ -1110,10 +1110,69 @@ button, input, textarea {
 
 .file-card {
   cursor: grab;
+  transition: background 140ms ease, border-color 140ms ease;
 }
 
 .file-card:active {
   cursor: grabbing;
+}
+
+.file-card.selecting {
+  cursor: pointer;
+}
+
+.file-card.selected {
+  border-color: var(--island-accent);
+  background: var(--island-accent-soft);
+}
+
+.file-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-btn.active {
+  color: #ffffff;
+  background: var(--island-accent);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.file-drag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--island-accent);
+  color: #ffffff;
+  font-size: 11px;
+  cursor: grab;
+  user-select: none;
+}
+
+.file-drag-pill:active {
+  cursor: grabbing;
+}
+
+.file-select-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1.5px solid var(--island-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.file-card.selected .file-select-check {
+  background: var(--island-accent);
+  border-color: var(--island-accent);
 }
 
 .file-card-btns {

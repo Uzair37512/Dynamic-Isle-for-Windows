@@ -742,16 +742,22 @@ app.whenReady().then(() => {
   ipcMain.on('file:reveal', (_, filePath) => {
     if (filePath) shell.showItemInFolder(filePath);
   });
-  ipcMain.on('file:start-drag', async (event, filePath) => {
-    if (!filePath || !fs.existsSync(filePath)) return;
+  ipcMain.on('file:start-drag', async (event, fileInput) => {
+    const rawList = Array.isArray(fileInput) ? fileInput : [fileInput];
+    const valid = rawList.filter((p) => typeof p === 'string' && p && fs.existsSync(p));
+    if (valid.length === 0) return;
     try {
       let icon;
       try {
-        icon = await app.getFileIcon(filePath, { size: 'normal' });
+        icon = await app.getFileIcon(valid[0], { size: 'normal' });
       } catch {
         icon = createTrayIcon();
       }
-      event.sender.startDrag({ file: filePath, icon });
+      if (valid.length === 1) {
+        event.sender.startDrag({ file: valid[0], icon });
+      } else {
+        event.sender.startDrag({ files: valid, icon });
+      }
     } catch {}
   });
   ipcMain.handle('file:pick', async () => {
