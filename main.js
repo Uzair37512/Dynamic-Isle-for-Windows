@@ -82,6 +82,10 @@ let pyBridge = null;
 let cachedApps = [];
 let lastMusicState = null;
 const clipFileWaiters = new Map();
+const fileIconCache = new Map();
+let dragFallbackIcon = null;
+let islandExpandedState = false;
+let mouseIgnoredState = true;
 
 function loadConfig() {
   try {
@@ -252,8 +256,29 @@ function createIslandWindow() {
   islandWindow.setSkipTaskbar(true);
   islandWindow.setAlwaysOnTop(true, 'screen-saver');
   islandWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  mouseIgnoredState = true;
   islandWindow.setIgnoreMouseEvents(true, { forward: true });
   islandWindow.loadFile(path.join(__dirname, 'renderer', 'island.html'));
+
+  // Poll cursor globally at low frequency so OLE file drags from Explorer work even when collapsed pill is click-through
+  const dragHoverTimer = setInterval(() => {
+    if (!islandWindow || islandWindow.isDestroyed() || islandExpandedState) return;
+    try {
+      const pt = screen.getCursorScreenPoint();
+      const b = islandWindow.getBounds();
+      const pillW = 360;
+      const pillLeft = b.x + Math.round((b.width - pillW) / 2);
+      const pillRight = pillLeft + pillW;
+      const inPill = pt.x >= pillLeft && pt.x <= pillRight && pt.y >= b.y && pt.y <= b.y + 52;
+      if (inPill && mouseIgnoredState) {
+        mouseIgnoredState = false;
+        islandWindow.setIgnoreMouseEvents(false);
+      } else if (!inPill && !mouseIgnoredState) {
+        mouseIgnoredState = true;
+        islandWindow.setIgnoreMouseEvents(true, { forward: true });
+      }
+    } catch {}
+  }, 75);
 
   islandWindow.webContents.on('console-message', (ev) => {
     if (ev.level >= 2) bootLog('ISLAND_CONSOLE: ' + ev.message);
@@ -280,6 +305,7 @@ function createIslandWindow() {
   });
 
   islandWindow.on('closed', () => {
+    clearInterval(dragHoverTimer);
     bootLog('ISLAND_CLOSED');
     islandWindow = null;
   });
@@ -681,9 +707,13 @@ app.whenReady().then(() => {
 
   // IPC handlers
   ipcMain.on('island:ignore-mouse', (_, ignore) => {
+    mouseIgnoredState = Boolean(ignore);
     if (islandWindow && !islandWindow.isDestroyed()) {
-      islandWindow.setIgnoreMouseEvents(Boolean(ignore), { forward: true });
+      islandWindow.setIgnoreMouseEvents(mouseIgnoredState, { forward: true });
     }
+  });
+  ipcMain.on('island:expanded-state', (_, isExp) => {
+    islandExpandedState = Boolean(isExp);
   });
 
   ipcMain.on('app:open-settings', (_, tab) => createSettingsWindow(tab || 'appearance'));
@@ -757,23 +787,41 @@ app.whenReady().then(() => {
   ipcMain.on('file:reveal', (_, filePath) => {
     if (filePath) shell.showItemInFolder(filePath);
   });
-  ipcMain.on('file:start-drag', async (event, fileInput) => {
+  function cacheFileIcon(fp) {
+    if (!fp || fileIconCache.has(fp) || !fs.existsSync(fp)) return;
+    app.getFileIcon(fp, { size: 'normal' })
+      .then((ico) => {
+        if (ico && !ico.isEmpty()) fileIconCache.set(fp, ico);
+        if (fileIconCache.size > 32) {
+          const firstKey = fileIconCache.keys().next().value;
+          fileIconCache.delete(firstKey);
+        }
+      })
+      .catch(() => {});
+  }
+
+  ipcMain.on('file:cache-icons', (_, paths) => {
+    if (Array.isArray(paths)) paths.forEach(cacheFileIcon);
+  });
+
+  ipcMain.on('file:start-drag', (event, fileInput) => {
     const rawList = Array.isArray(fileInput) ? fileInput : [fileInput];
     const valid = rawList.filter((p) => typeof p === 'string' && p && fs.existsSync(p));
     if (valid.length === 0) return;
     try {
-      let icon;
-      try {
-        icon = await app.getFileIcon(valid[0], { size: 'normal' });
-      } catch {
-        icon = createTrayIcon();
+      if (!dragFallbackIcon) {
+        dragFallbackIcon = createTrayIcon().resize({ width: 32, height: 32 });
       }
-      if (valid.length === 1) {
-        event.sender.startDrag({ file: valid[0], icon });
-      } else {
-        event.sender.startDrag({ files: valid, icon });
-      }
-    } catch {}
+      const icon = fileIconCache.get(valid[0]) || dragFallbackIcon;
+      // Electron's Item always requires `file` even when `files` array is provided
+      const dragItem = valid.length > 1
+        ? { file: valid[0], files: valid, icon }
+        : { file: valid[0], icon };
+      event.sender.startDrag(dragItem);
+      cacheFileIcon(valid[0]);
+    } catch (err) {
+      bootLog('START_DRAG_ERR: ' + (err?.message || err));
+    }
   });
   ipcMain.handle('file:pick', async () => {
     const res = await dialog.showOpenDialog({

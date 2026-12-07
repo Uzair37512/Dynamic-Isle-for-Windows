@@ -12,6 +12,8 @@
   let activeTab = 'music';
   let collapseTimer = null;
   let draggingControl = false;
+  let draggingFileIn = false;
+  let draggingFileTimer = null;
   let editingInput = false;
   let ignoreMouse = true;
   let focusModeOn = false;
@@ -86,7 +88,7 @@
     if (isInside && ignoreMouse) {
       ignoreMouse = false;
       api.setIgnoreMouse(false);
-    } else if (!isInside && !ignoreMouse && !draggingControl) {
+    } else if (!isInside && !ignoreMouse && !draggingControl && !draggingFileIn) {
       ignoreMouse = true;
       api.setIgnoreMouse(true);
     }
@@ -102,6 +104,7 @@
     if (val) lastExpandedAt = performance.now();
     islandEl.classList.toggle('expanded', val);
     islandEl.classList.toggle('collapsed', !val);
+    if (api.setExpandedState) api.setExpandedState(val);
     if (val) {
       updateMouseIgnore(true);
     }
@@ -109,11 +112,11 @@
 
   function scheduleCollapse() {
     clearTimeout(collapseTimer);
-    if (config?.pinned || draggingControl || editingInput) return;
+    if (config?.pinned || draggingControl || editingInput || draggingFileIn) return;
     const graceRemaining = Math.max(0, 320 - (performance.now() - lastExpandedAt));
     const waitMs = Math.max(graceRemaining, config?.collapseDelay ?? 350);
     collapseTimer = setTimeout(() => {
-      if (!config?.pinned && !draggingControl && !editingInput) {
+      if (!config?.pinned && !draggingControl && !editingInput && !draggingFileIn) {
         setExpanded(false);
       }
     }, waitMs);
@@ -155,29 +158,52 @@
 
   // Drag files onto island from anywhere on desktop (skip internal drag-out)
   let internalDragOut = false;
+  function hasDraggedFiles(e) {
+    const dt = e?.dataTransfer;
+    if (!dt) return false;
+    if (dt.files && dt.files.length > 0) return true;
+    const types = Array.from(dt.types || []);
+    return types.includes('Files') || types.includes('application/x-moz-file');
+  }
+
   window.addEventListener('dragenter', (e) => {
-    if (internalDragOut) return;
-    if (!e.dataTransfer?.types?.includes('Files')) return;
+    if (internalDragOut || !hasDraggedFiles(e)) return;
     e.preventDefault();
+    draggingFileIn = true;
+    clearTimeout(draggingFileTimer);
+    draggingFileTimer = setTimeout(() => { draggingFileIn = false; }, 5000);
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
     updateMouseIgnore(true);
     setExpanded(true, 'files');
     document.getElementById('fileDropZone').classList.add('dragover');
   });
   window.addEventListener('dragover', (e) => {
     if (internalDragOut) return;
-    e.preventDefault();
+    if (hasDraggedFiles(e)) {
+      e.preventDefault();
+      draggingFileIn = true;
+      clearTimeout(draggingFileTimer);
+      draggingFileTimer = setTimeout(() => { draggingFileIn = false; }, 5000);
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    }
   });
   window.addEventListener('dragleave', (e) => {
-    if (e.clientX <= 0 || e.clientY <= 0) {
+    if (!e.relatedTarget) {
+      draggingFileIn = false;
+      clearTimeout(draggingFileTimer);
       document.getElementById('fileDropZone').classList.remove('dragover');
+      scheduleCollapse();
     }
   });
   window.addEventListener('drop', (e) => {
+    draggingFileIn = false;
+    clearTimeout(draggingFileTimer);
     document.getElementById('fileDropZone').classList.remove('dragover');
     if (internalDragOut) {
       internalDragOut = false;
       return;
     }
+    if (!hasDraggedFiles(e)) return;
     e.preventDefault();
     const dropped = Array.from(e.dataTransfer?.files || []);
     if (dropped.length > 0) {
@@ -894,6 +920,9 @@
 
   function renderFiles() {
     const files = config?.files || [];
+    if (api.cacheFileIcons && files.length > 0) {
+      api.cacheFileIcons(files.map((x) => x.path));
+    }
     const listEl = document.getElementById('fileList');
     const emptyEl = document.getElementById('fileEmpty');
     listEl.innerHTML = '';

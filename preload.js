@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('islandAPI', {
   // Window & interaction
   setIgnoreMouse: (ignore) => ipcRenderer.send('island:ignore-mouse', ignore),
+  setExpandedState: (isExp) => ipcRenderer.send('island:expanded-state', Boolean(isExp)),
   focusWindow: () => ipcRenderer.send('island:focus'),
   openSettings: (tab) => ipcRenderer.send('app:open-settings', tab),
   expandIsland: (tab) => ipcRenderer.send('island:expand', tab),
@@ -29,6 +30,7 @@ contextBridge.exposeInMainWorld('islandAPI', {
   openPath: (filePath) => ipcRenderer.invoke('file:open', filePath),
   showInFolder: (filePath) => ipcRenderer.send('file:reveal', filePath),
   startFileDrag: (filePath) => ipcRenderer.send('file:start-drag', filePath),
+  cacheFileIcons: (paths) => ipcRenderer.send('file:cache-icons', paths),
   pickFiles: () => ipcRenderer.invoke('file:pick'),
   pasteClipboardFiles: () => ipcRenderer.invoke('file:paste-clipboard'),
   pickAudioFiles: () => ipcRenderer.invoke('file:pick-audio'),
