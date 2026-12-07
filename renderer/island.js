@@ -1080,14 +1080,78 @@
   let breakMins = 5;
   let focusRemaining = 25 * 60;
   let focusRunning = false;
+  let focusHasStarted = false;
   let focusPhase = 'focus'; // 'focus' | 'break'
   let focusInterval = null;
 
-  function renderFocusTimer() {
+  const focusBorderSvg = document.getElementById('focusBorderSvg');
+  const focusBorderTrackL = document.getElementById('focusBorderTrackL');
+  const focusBorderTrackR = document.getElementById('focusBorderTrackR');
+  const focusBorderProgL = document.getElementById('focusBorderProgL');
+  const focusBorderProgR = document.getElementById('focusBorderProgR');
+
+  function updateFocusBorderProgress(ratio) {
+    if (!focusBorderSvg || !focusBorderProgL || !focusBorderProgR) return;
+    if (!focusHasStarted) {
+      focusBorderSvg.classList.add('hidden');
+      return;
+    }
+    focusBorderSvg.classList.remove('hidden');
+
+    const w = islandEl.clientWidth;
+    const h = islandEl.clientHeight;
+    if (w <= 8 || h <= 8) return;
+
+    const cs = getComputedStyle(islandEl);
+    const rawR = parseFloat(cs.borderBottomLeftRadius) || 18;
+    const p = 1.5;
+    const r = Math.max(p + 1, Math.min(rawR, h - p - 1, w / 2 - p - 1));
+    const rx = Math.max(1, r - p);
+    const midX = w / 2;
+
+    // U-shaped border paths from bottom-center outward to left-top and right-top (never along top edge)
+    const dLeft = `M ${midX.toFixed(1)},${(h - p).toFixed(1)} L ${r.toFixed(1)},${(h - p).toFixed(1)} A ${rx.toFixed(1)},${rx.toFixed(1)} 0 0 1 ${p},${(h - r).toFixed(1)} L ${p},0`;
+    const dRight = `M ${midX.toFixed(1)},${(h - p).toFixed(1)} L ${(w - r).toFixed(1)},${(h - p).toFixed(1)} A ${rx.toFixed(1)},${rx.toFixed(1)} 0 0 0 ${(w - p).toFixed(1)},${(h - r).toFixed(1)} L ${(w - p).toFixed(1)},0`;
+
+    focusBorderTrackL.setAttribute('d', dLeft);
+    focusBorderTrackR.setAttribute('d', dRight);
+    focusBorderProgL.setAttribute('d', dLeft);
+    focusBorderProgR.setAttribute('d', dRight);
+
+    const lenL = focusBorderProgL.getTotalLength();
+    const lenR = focusBorderProgR.getTotalLength();
+    const clamped = Math.max(0, Math.min(1, ratio));
+    focusBorderProgL.style.strokeDasharray = `${(lenL * clamped).toFixed(2)} ${(lenL + 4).toFixed(2)}`;
+    focusBorderProgR.style.strokeDasharray = `${(lenR * clamped).toFixed(2)} ${(lenR + 4).toFixed(2)}`;
+    focusBorderProgL.style.opacity = clamped > 0 ? '1' : '0';
+    focusBorderProgR.style.opacity = clamped > 0 ? '1' : '0';
+  }
+
+  function getCurrentFocusRatio() {
     const total = (focusPhase === 'focus' ? focusMins : breakMins) * 60;
-    const ratio = Math.max(0, Math.min(1, focusRemaining / Math.max(1, total)));
+    return Math.max(0, Math.min(1, focusRemaining / Math.max(1, total)));
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => {
+      if (focusHasStarted) updateFocusBorderProgress(getCurrentFocusRatio());
+    });
+    ro.observe(islandEl);
+  }
+  islandEl.addEventListener('transitionend', (e) => {
+    if (focusHasStarted && (e.propertyName === 'width' || e.propertyName === 'height' || e.propertyName === 'border-radius')) {
+      updateFocusBorderProgress(getCurrentFocusRatio());
+    }
+  });
+
+  function renderFocusTimer() {
+    const ratio = getCurrentFocusRatio();
     const circ = 113.1;
-    document.getElementById('focusRingFg').style.strokeDashoffset = (circ * (1 - ratio)).toFixed(2);
+    const ringEl = document.getElementById('focusRingFg');
+    ringEl.style.strokeDasharray = `${(circ * ratio).toFixed(2)} ${circ}`;
+    ringEl.style.strokeDashoffset = '0';
+    ringEl.style.opacity = ratio > 0 ? '1' : '0';
+
     const txt = formatTime(focusRemaining);
     document.getElementById('focusTimeTxt').textContent = txt;
     document.getElementById('focusPhaseLabel').textContent = focusPhase === 'focus' ? 'Focus timer' : 'Break timer';
@@ -1095,7 +1159,8 @@
     document.getElementById('focusPlayIcon').classList.toggle('hidden', focusRunning);
     document.getElementById('focusPauseIcon').classList.toggle('hidden', !focusRunning);
     miniTimer.textContent = txt;
-    miniTimer.classList.toggle('hidden', !focusRunning);
+    miniTimer.classList.toggle('hidden', !focusHasStarted);
+    updateFocusBorderProgress(ratio);
   }
 
   function chime() {
@@ -1119,6 +1184,7 @@
   document.getElementById('btnFocusPlay').addEventListener('click', () => {
     focusRunning = !focusRunning;
     if (focusRunning) {
+      focusHasStarted = true;
       clearInterval(focusInterval);
       focusInterval = setInterval(() => {
         if (!focusRunning) return;
@@ -1134,6 +1200,7 @@
             focusPhase = 'focus';
             focusRemaining = focusMins * 60;
             focusRunning = false;
+            focusHasStarted = false;
             clearInterval(focusInterval);
           }
         }
@@ -1147,18 +1214,19 @@
 
   document.getElementById('btnFocusMinus').addEventListener('click', () => {
     focusMins = Math.max(5, focusMins - 5);
-    if (!focusRunning && focusPhase === 'focus') focusRemaining = focusMins * 60;
+    if (!focusRunning && !focusHasStarted && focusPhase === 'focus') focusRemaining = focusMins * 60;
     api.updateConfig({ focusMinutes: focusMins });
     renderFocusTimer();
   });
   document.getElementById('btnFocusPlus').addEventListener('click', () => {
     focusMins = Math.min(90, focusMins + 5);
-    if (!focusRunning && focusPhase === 'focus') focusRemaining = focusMins * 60;
+    if (!focusRunning && !focusHasStarted && focusPhase === 'focus') focusRemaining = focusMins * 60;
     api.updateConfig({ focusMinutes: focusMins });
     renderFocusTimer();
   });
   document.getElementById('btnFocusReset').addEventListener('click', () => {
     focusRunning = false;
+    focusHasStarted = false;
     clearInterval(focusInterval);
     focusPhase = 'focus';
     focusRemaining = focusMins * 60;
@@ -1464,7 +1532,7 @@
 
     focusMins = cfg.focusMinutes || 25;
     breakMins = cfg.breakMinutes || 5;
-    if (!focusRunning) focusRemaining = focusMins * 60;
+    if (!focusRunning && !focusHasStarted) focusRemaining = focusMins * 60;
     notesArea.value = cfg.notes || '';
 
     renderSites();

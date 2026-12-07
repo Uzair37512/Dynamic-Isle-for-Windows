@@ -10,6 +10,12 @@
   <div id="stage">
     <div id="island" class="collapsed" data-tab="music">
       <div id="ambientGlow" class="ambient-glow"></div>
+      <svg id="focusBorderSvg" class="focus-border-svg hidden" aria-hidden="true">
+        <path id="focusBorderTrackL" class="focus-border-track" />
+        <path id="focusBorderTrackR" class="focus-border-track" />
+        <path id="focusBorderProgL" class="focus-border-prog" />
+        <path id="focusBorderProgR" class="focus-border-prog" />
+      </svg>
 
       <!-- Collapsed Pill View -->
       <div id="collapsedView" class="collapsed-view">
@@ -238,7 +244,10 @@
                     </button>
                     <button id="btnFocusMinus" class="focus-adj-btn" title="Decrease">−</button>
                     <button id="btnFocusPlus" class="focus-adj-btn" title="Increase">+</button>
-                    <button id="btnFocusReset" class="focus-adj-btn" title="Reset">↺</button>
+                    <button id="btnFocusReset" class="focus-restart-btn" title="Restart timer">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                      <span>Restart</span>
+                    </button>
                   </div>
                 </div>
               </div>
