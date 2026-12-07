@@ -662,6 +662,85 @@ async function fetchWeather(city) {
   }
 }
 
+const GITHUB_REPO_URL = 'https://github.com/Uzair37512/Dynamic-Isle-for-Windows';
+let localAppVersion = '1.0.0';
+try {
+  localAppVersion = require('./package.json').version || '1.0.0';
+} catch {}
+
+function compareSemver(a, b) {
+  const pa = String(a || '').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    const da = pa[i] || 0;
+    const db = pb[i] || 0;
+    if (da > db) return 1;
+    if (da < db) return -1;
+  }
+  return 0;
+}
+
+async function checkGithubUpdate() {
+  const base = {
+    available: false,
+    currentVersion: localAppVersion,
+    latestVersion: localAppVersion,
+    title: 'Update coming soon',
+    notes: '',
+    url: GITHUB_REPO_URL,
+    repoUrl: GITHUB_REPO_URL,
+    checkedAt: Date.now(),
+  };
+  try {
+    const relRes = await fetch('https://api.github.com/repos/Uzair37512/Dynamic-Isle-for-Windows/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Dynamic-Isle-for-Windows' },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (relRes.ok) {
+      const rel = await relRes.json();
+      const tag = String(rel.tag_name || rel.name || '').trim();
+      if (tag && compareSemver(tag, localAppVersion) > 0) {
+        const res = {
+          ...base,
+          available: true,
+          latestVersion: tag.replace(/^v/i, ''),
+          title: rel.name || tag,
+          notes: String(rel.body || '').trim().slice(0, 180),
+          url: rel.html_url || GITHUB_REPO_URL,
+        };
+        if (islandWindow && !islandWindow.isDestroyed()) islandWindow.webContents.send('app:update-status', res);
+        return res;
+      }
+    }
+  } catch {}
+
+  try {
+    const rawRes = await fetch(
+      `https://raw.githubusercontent.com/Uzair37512/Dynamic-Isle-for-Windows/main/package.json?t=${Date.now()}`,
+      { signal: AbortSignal.timeout(4500) }
+    );
+    if (rawRes.ok) {
+      const pkg = await rawRes.json();
+      const remoteVer = String(pkg?.version || '').trim();
+      if (remoteVer && compareSemver(remoteVer, localAppVersion) > 0) {
+        const res = {
+          ...base,
+          available: true,
+          latestVersion: remoteVer.replace(/^v/i, ''),
+          title: `v${remoteVer.replace(/^v/i, '')}`,
+          notes: 'A newer version is live on GitHub.',
+          url: GITHUB_REPO_URL,
+        };
+        if (islandWindow && !islandWindow.isDestroyed()) islandWindow.webContents.send('app:update-status', res);
+        return res;
+      }
+    }
+  } catch {}
+
+  if (islandWindow && !islandWindow.isDestroyed()) islandWindow.webContents.send('app:update-status', base);
+  return base;
+}
+
 function syncTrayIcon() {
   if (config.showTrayIcon) {
     if (!tray) {
@@ -692,6 +771,8 @@ app.whenReady().then(() => {
   };
   setTimeout(trimAppMemory, 5000);
   setInterval(trimAppMemory, 90000);
+  setTimeout(() => { checkGithubUpdate().catch(() => {}); }, 7000);
+  setInterval(() => { checkGithubUpdate().catch(() => {}); }, 6 * 60 * 60 * 1000);
 
   powerMonitor.on('resume', reassertIsland);
   powerMonitor.on('unlock-screen', reassertIsland);
@@ -943,6 +1024,7 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('weather:get', (_, city) => fetchWeather(city));
+  ipcMain.handle('app:check-update', () => checkGithubUpdate());
 
   ipcMain.on('music:sync', (_, state) => {
     lastMusicState = state;

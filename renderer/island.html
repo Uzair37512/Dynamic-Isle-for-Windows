@@ -78,6 +78,10 @@
             <button class="tab-btn" data-tab="audio" title="Audio Devices">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
             </button>
+            <button class="tab-btn" data-tab="updates" title="Updates">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="updateBadge" class="notif-badge hidden"></span>
+            </button>
             <span class="tab-divider"></span>
             <button class="tab-action-btn" id="btnSettings" title="Settings">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -406,6 +410,28 @@
               <button id="btnSoundSettings" class="link-btn">Sound settings ↗</button>
             </div>
             <div id="audioDevicesList" class="scroll-list"></div>
+          </section>
+
+          <!-- 11. Updates Panel -->
+          <section class="panel" data-panel="updates">
+            <div class="panel-header-row">
+              <span>Updates</span>
+              <button id="btnCheckUpdate" class="link-btn">Check now</button>
+            </div>
+            <div id="updateCard" class="update-card">
+              <div class="update-ico" id="updateIco">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </div>
+              <div class="update-copy">
+                <div id="updateTitle" class="update-title">Update coming soon</div>
+                <div id="updateSub" class="update-sub">Current version v1.0.0 — stay tuned for upcoming features.</div>
+                <div id="updateNotes" class="update-notes hidden"></div>
+              </div>
+              <div class="update-actions">
+                <button id="btnOpenUpdate" class="update-btn-primary">GitHub Repo ↗</button>
+                <button id="btnOpenRepoSecondary" class="update-btn-link hidden">View Repository ↗</button>
+              </div>
+            </div>
           </section>
         </div>
       </div>

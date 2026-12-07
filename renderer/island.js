@@ -1672,6 +1672,70 @@
     api.sendNative('open_ms_settings', 'ms-settings:sound')
   );
 
+  // --- Updates ---
+  const GITHUB_REPO = 'https://github.com/Uzair37512/Dynamic-Isle-for-Windows';
+  let currentUpdateState = {
+    available: false,
+    currentVersion: '1.0.0',
+    latestVersion: '1.0.0',
+    title: 'Update coming soon',
+    notes: '',
+    url: GITHUB_REPO,
+    repoUrl: GITHUB_REPO,
+  };
+
+  function renderUpdateStatus(st) {
+    if (!st) return;
+    currentUpdateState = st;
+    const card = document.getElementById('updateCard');
+    const titleEl = document.getElementById('updateTitle');
+    const subEl = document.getElementById('updateSub');
+    const notesEl = document.getElementById('updateNotes');
+    const btnPrimary = document.getElementById('btnOpenUpdate');
+    const btnRepoSec = document.getElementById('btnOpenRepoSecondary');
+    const badge = document.getElementById('updateBadge');
+
+    if (badge) badge.classList.toggle('hidden', !st.available);
+    if (card) card.classList.toggle('has-update', Boolean(st.available));
+
+    if (st.available) {
+      if (titleEl) titleEl.textContent = `Update available (${st.title || 'v' + st.latestVersion})`;
+      if (subEl) subEl.textContent = `v${st.latestVersion} is ready on GitHub (installed v${st.currentVersion}).`;
+      if (notesEl) {
+        notesEl.textContent = st.notes || '';
+        notesEl.classList.toggle('hidden', !st.notes);
+      }
+      if (btnPrimary) btnPrimary.textContent = 'Download Update on GitHub ↗';
+      if (btnRepoSec) btnRepoSec.classList.toggle('hidden', (st.url || GITHUB_REPO) === (st.repoUrl || GITHUB_REPO));
+    } else {
+      if (titleEl) titleEl.textContent = 'Update coming soon';
+      if (subEl) subEl.textContent = `Current version v${st.currentVersion || '1.0.0'} — up to date.`;
+      if (notesEl) notesEl.classList.add('hidden');
+      if (btnPrimary) btnPrimary.textContent = 'GitHub Repo ↗';
+      if (btnRepoSec) btnRepoSec.classList.add('hidden');
+    }
+  }
+
+  document.getElementById('btnOpenUpdate').addEventListener('click', () => {
+    api.openSite({ url: currentUpdateState.url || GITHUB_REPO });
+  });
+  document.getElementById('btnOpenRepoSecondary').addEventListener('click', () => {
+    api.openSite({ url: currentUpdateState.repoUrl || GITHUB_REPO });
+  });
+  document.getElementById('btnCheckUpdate').addEventListener('click', async () => {
+    const btn = document.getElementById('btnCheckUpdate');
+    btn.textContent = 'Checking...';
+    try {
+      const st = api.checkForUpdate ? await api.checkForUpdate() : null;
+      if (st) renderUpdateStatus(st);
+    } finally {
+      btn.textContent = 'Check now';
+    }
+  });
+  if (api.onUpdateStatus) {
+    api.onUpdateStatus((st) => renderUpdateStatus(st));
+  }
+
   // --- Config Apply & Init ---
   function applyConfig(cfg) {
     config = cfg;
@@ -1748,6 +1812,9 @@
     if (apps && apps.length) {
       appsCache = apps;
       renderApps();
+    }
+    if (api.checkForUpdate) {
+      api.checkForUpdate().then((st) => { if (st) renderUpdateStatus(st); }).catch(() => {});
     }
   })();
 })();

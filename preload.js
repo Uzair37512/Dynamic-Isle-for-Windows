@@ -42,8 +42,10 @@ contextBridge.exposeInMainWorld('islandAPI', {
     }
   },
 
-  // Weather
+  // Weather & Updates
   getWeather: (city) => ipcRenderer.invoke('weather:get', city),
+  checkForUpdate: () => ipcRenderer.invoke('app:check-update'),
+  onUpdateStatus: (cb) => ipcRenderer.on('app:update-status', (_, st) => cb(st)),
 
   // Cross-window music & notification sync (Island <-> Settings live preview)
   syncMusicState: (state) => ipcRenderer.send('music:sync', state),
