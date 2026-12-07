@@ -967,9 +967,67 @@
     addNotification('Files staged', `${items.length} file(s) added to File Shelf`, 'files');
   }
 
+  let pasteBusy = false;
+  async function handlePasteToFiles(e) {
+    if (pasteBusy) return;
+    pasteBusy = true;
+    try {
+      if (e && e.clipboardData?.files?.length > 0) {
+        const directItems = Array.from(e.clipboardData.files)
+          .map((f) => ({
+            name: f.name,
+            path: api.getFilePath(f),
+            size: f.size || 0,
+            ext: (f.name.split('.').pop() || '').toLowerCase(),
+          }))
+          .filter((x) => x.path);
+        if (directItems.length > 0) {
+          await addFilesToShelf(directItems);
+          return;
+        }
+      }
+      const items = api.pasteClipboardFiles ? await api.pasteClipboardFiles() : [];
+      const pasteBtn = document.getElementById('btnPasteFiles');
+      if (items && items.length > 0) {
+        await addFilesToShelf(items);
+        if (pasteBtn) {
+          pasteBtn.textContent = 'Pasted!';
+          setTimeout(() => (pasteBtn.textContent = 'Paste'), 1200);
+        }
+      } else if (pasteBtn) {
+        pasteBtn.textContent = 'Empty';
+        setTimeout(() => (pasteBtn.textContent = 'Paste'), 1200);
+      }
+    } finally {
+      setTimeout(() => { pasteBusy = false; }, 250);
+    }
+  }
+
   document.getElementById('btnPickFiles').addEventListener('click', async () => {
     const items = await api.pickFiles();
     if (items && items.length > 0) addFilesToShelf(items);
+  });
+  document.getElementById('btnPasteFiles').addEventListener('click', async () => {
+    await handlePasteToFiles(null);
+  });
+  const fileDropZoneEl = document.getElementById('fileDropZone');
+  if (fileDropZoneEl) {
+    fileDropZoneEl.addEventListener('mousedown', () => {
+      if (api.focusWindow) api.focusWindow();
+      fileDropZoneEl.focus({ preventScroll: true });
+    });
+  }
+  document.addEventListener('paste', async (e) => {
+    if (activeTab !== 'files' || editingInput) return;
+    e.preventDefault();
+    await handlePasteToFiles(e);
+  });
+  document.addEventListener('keydown', async (e) => {
+    if (activeTab !== 'files' || editingInput) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+      e.preventDefault();
+      await handlePasteToFiles(null);
+    }
   });
   document.getElementById('btnSelectFiles').addEventListener('click', () => {
     fileSelectMode = !fileSelectMode;

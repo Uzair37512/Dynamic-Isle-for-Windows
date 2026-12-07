@@ -1095,6 +1095,7 @@ button, input, textarea {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  outline: none;
 }
 
 .file-dropzone.dragover {

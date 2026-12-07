@@ -11,9 +11,11 @@ const {
   globalShortcut,
   powerMonitor,
   session,
+  clipboard,
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const { spawn } = require('child_process');
 const zlib = require('zlib');
 
@@ -79,6 +81,7 @@ let tray = null;
 let pyBridge = null;
 let cachedApps = [];
 let lastMusicState = null;
+const clipFileWaiters = new Map();
 
 function loadConfig() {
   try {
@@ -486,6 +489,13 @@ function startNativeBridge() {
           if (islandWindow && !islandWindow.isDestroyed()) {
             islandWindow.webContents.send('notif:new', msg.data);
           }
+        } else if (msg.type === 'clip_files') {
+          const reqId = msg.data?.reqId;
+          const resolver = clipFileWaiters.get(reqId);
+          if (resolver) {
+            clipFileWaiters.delete(reqId);
+            resolver(Array.isArray(msg.data?.paths) ? msg.data.paths : []);
+          }
         }
       } catch {}
     }
@@ -690,6 +700,11 @@ app.whenReady().then(() => {
       islandWindow.webContents.send('island:expand-req', tab || null);
     }
   });
+  ipcMain.on('island:focus', () => {
+    if (islandWindow && !islandWindow.isDestroyed()) {
+      islandWindow.focus();
+    }
+  });
 
   ipcMain.handle('config:get', () => config);
   ipcMain.handle('config:update', (_, patch) => {
@@ -766,6 +781,90 @@ app.whenReady().then(() => {
     });
     if (res.canceled) return [];
     return res.filePaths.map((fp) => {
+      let size = 0;
+      try {
+        size = fs.statSync(fp).size;
+      } catch {}
+      return {
+        name: path.basename(fp),
+        path: fp,
+        size,
+        ext: path.extname(fp).toLowerCase(),
+      };
+    });
+  });
+
+  ipcMain.handle('file:paste-clipboard', async () => {
+    const bridgePaths = await new Promise((resolve) => {
+      if (!pyBridge || !pyBridge.stdin || pyBridge.stdin.destroyed) return resolve([]);
+      const reqId = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+      const timer = setTimeout(() => {
+        if (clipFileWaiters.has(reqId)) {
+          clipFileWaiters.delete(reqId);
+          resolve([]);
+        }
+      }, 1500);
+      clipFileWaiters.set(reqId, (paths) => {
+        clearTimeout(timer);
+        resolve(paths || []);
+      });
+      sendBridgeCommand('get_clip_files', reqId);
+    });
+
+    let foundPaths = Array.isArray(bridgePaths) ? bridgePaths.filter((p) => p && fs.existsSync(p)) : [];
+
+    // Fallback 1: Electron FileNameW / CF_HDROP buffer
+    if (foundPaths.length === 0) {
+      try {
+        const dropBuf = clipboard.readBuffer('CF_HDROP');
+        if (dropBuf && dropBuf.length > 22) {
+          const offset = dropBuf.readUInt32LE(0);
+          const wide = dropBuf.readUInt32LE(16) !== 0;
+          const body = dropBuf.slice(offset);
+          const raw = wide ? body.toString('utf16le') : body.toString('latin1');
+          foundPaths = raw.split('\0').map((s) => s.trim()).filter((p) => p && fs.existsSync(p));
+        }
+      } catch {}
+    }
+    if (foundPaths.length === 0) {
+      try {
+        const fnBuf = clipboard.readBuffer('FileNameW');
+        if (fnBuf && fnBuf.length >= 4) {
+          const single = fnBuf.toString('utf16le').replace(/\0+$/, '').trim();
+          if (single && fs.existsSync(single)) foundPaths = [single];
+        }
+      } catch {}
+    }
+
+    // Fallback 2: File paths copied as plain text
+    if (foundPaths.length === 0) {
+      try {
+        const txt = (clipboard.readText() || '').trim();
+        if (txt) {
+          const candidates = txt
+            .split(/\r?\n/)
+            .map((line) => line.trim().replace(/^"(.*)"$/, '$1'))
+            .filter((p) => /^[a-zA-Z]:\\/.test(p) && fs.existsSync(p));
+          if (candidates.length > 0) foundPaths = candidates;
+        }
+      } catch {}
+    }
+
+    // Fallback 3: Clipboard image / screenshot -> stage as PNG file
+    if (foundPaths.length === 0) {
+      try {
+        const img = clipboard.readImage();
+        if (img && !img.isEmpty()) {
+          const pasteDir = path.join(os.tmpdir(), 'dynamic-isle-paste');
+          fs.mkdirSync(pasteDir, { recursive: true });
+          const outFile = path.join(pasteDir, `clipboard-image-${Date.now()}.png`);
+          fs.writeFileSync(outFile, img.toPNG());
+          foundPaths = [outFile];
+        }
+      } catch {}
+    }
+
+    return foundPaths.map((fp) => {
       let size = 0;
       try {
         size = fs.statSync(fp).size;

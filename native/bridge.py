@@ -5,6 +5,7 @@ import time
 import threading
 import subprocess
 import ctypes
+import struct
 from ctypes import wintypes
 import winreg
 import psutil
@@ -564,8 +565,10 @@ ps = PSWorker()
 
 
 CF_UNICODETEXT = 13
+CF_HDROP = 15
 user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32
+shell32 = ctypes.windll.shell32
 user32.OpenClipboard.argtypes = [wintypes.HWND]
 user32.GetClipboardData.argtypes = [wintypes.UINT]
 user32.GetClipboardData.restype = wintypes.HANDLE
@@ -575,6 +578,47 @@ kernel32.GlobalLock.restype = ctypes.c_void_p
 kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
 kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
 kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
+shell32.DragQueryFileW.argtypes = [ctypes.c_void_p, wintypes.UINT, wintypes.LPWSTR, wintypes.UINT]
+shell32.DragQueryFileW.restype = wintypes.UINT
+
+
+def get_clipboard_files():
+    paths = []
+    if user32.IsClipboardFormatAvailable(CF_HDROP) and user32.OpenClipboard(None):
+        try:
+            h = user32.GetClipboardData(CF_HDROP)
+            if h:
+                count = shell32.DragQueryFileW(h, 0xFFFFFFFF, None, 0)
+                buf = ctypes.create_unicode_buffer(1024)
+                for i in range(count):
+                    ln = shell32.DragQueryFileW(h, i, buf, 1024)
+                    if ln > 0 and os.path.exists(buf.value):
+                        paths.append(buf.value)
+        finally:
+            user32.CloseClipboard()
+    return paths
+
+
+def set_clipboard_files(paths):
+    valid = [p for p in paths if p and os.path.exists(p)]
+    if not valid:
+        return False
+    payload = ("\0".join(valid) + "\0\0").encode("utf-16-le")
+    header = struct.pack("<IiiII", 20, 0, 0, 0, 1)
+    blob = header + payload
+    if user32.OpenClipboard(None):
+        try:
+            user32.EmptyClipboard()
+            h = kernel32.GlobalAlloc(0x0042, len(blob))
+            if h:
+                ptr = kernel32.GlobalLock(h)
+                if ptr:
+                    ctypes.memmove(ptr, blob, len(blob))
+                    kernel32.GlobalUnlock(h)
+                    return bool(user32.SetClipboardData(CF_HDROP, h))
+        finally:
+            user32.CloseClipboard()
+    return False
 
 
 def get_clipboard_text():
@@ -981,15 +1025,28 @@ def handle_command(cmd):
         set_clipboard_text(str(val or ""))
     elif action == "copy_file_drop":
         raw_paths = val if isinstance(val, list) else [val]
-        paths = [str(p or "").replace("'", "''") for p in raw_paths if p]
-        if paths:
-            adds = "; ".join(f"$sc.Add('{p}') | Out-Null" for p in paths)
-            ps.run(
-                f"Add-Type -AssemblyName System.Windows.Forms; "
-                f"$sc = New-Object System.Collections.Specialized.StringCollection; "
-                f"{adds}; "
-                f"[System.Windows.Forms.Clipboard]::SetFileDropList($sc)"
+        clean_paths = [str(p or "") for p in raw_paths if p]
+        if not set_clipboard_files(clean_paths):
+            paths = [p.replace("'", "''") for p in clean_paths]
+            if paths:
+                adds = "; ".join(f"$sc.Add('{p}') | Out-Null" for p in paths)
+                ps.run(
+                    f"Add-Type -AssemblyName System.Windows.Forms; "
+                    f"$sc = New-Object System.Collections.Specialized.StringCollection; "
+                    f"{adds}; "
+                    f"[System.Windows.Forms.Clipboard]::SetFileDropList($sc)"
+                )
+    elif action == "get_clip_files":
+        paths = get_clipboard_files()
+        if not paths:
+            raw_out = ps.run(
+                "Add-Type -AssemblyName System.Windows.Forms; "
+                "if ([System.Windows.Forms.Clipboard]::ContainsFileDropList()) { "
+                "[System.Windows.Forms.Clipboard]::GetFileDropList() }"
             )
+            if raw_out:
+                paths = [ln.strip() for ln in raw_out.splitlines() if ln.strip() and os.path.exists(ln.strip())]
+        emit("clip_files", {"reqId": val, "paths": paths})
     elif action == "smtc_action":
         sub = str(val.get("cmd") if isinstance(val, dict) else val)
         arg = val.get("pos", 0) if isinstance(val, dict) else 0

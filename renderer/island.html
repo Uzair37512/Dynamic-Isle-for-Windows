@@ -185,15 +185,16 @@
               <span>File Shelf</span>
               <div class="file-header-actions">
                 <button id="btnPickFiles" class="link-btn">+ Add files</button>
+                <button id="btnPasteFiles" class="link-btn" title="Paste copied files or screenshot (Ctrl+V)">Paste</button>
                 <button id="btnSelectFiles" class="link-btn">Select</button>
                 <button id="btnSelectAllFiles" class="link-btn hidden">All</button>
                 <span id="btnDragSelected" class="file-drag-pill hidden" draggable="true" title="Drag selected files out to any folder or app">Drag selected</span>
                 <button id="btnClearFiles" class="link-btn">Clear</button>
               </div>
             </div>
-            <div id="fileDropZone" class="file-dropzone">
+            <div id="fileDropZone" class="file-dropzone" tabindex="-1">
               <div id="fileList" class="file-list"></div>
-              <div id="fileEmpty" class="file-empty">Drop any files here to stage, open, or reveal them later.</div>
+              <div id="fileEmpty" class="file-empty">Drop files here, click Paste, or click here and press Ctrl+V.</div>
             </div>
           </section>
 
