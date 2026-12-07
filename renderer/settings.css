@@ -626,6 +626,39 @@ button, input {
   border: 1px solid rgba(224, 49, 49, 0.35);
 }
 
+.creator-card {
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-synthesis: weight;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.creator-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--island-accent);
+}
+
+.creator-line {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 5px;
+}
+
+.creator-cta {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff75a8;
+  text-decoration: underline;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
 }

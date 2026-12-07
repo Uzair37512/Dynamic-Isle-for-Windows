@@ -375,11 +375,84 @@ $btnSave.Add_Click({
         Get-Process -Name electron -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
         Start-Sleep -Milliseconds 400
         Start-Process -FilePath "explorer.exe" -ArgumentList "`"$startBat`""
-    } else {
-        [System.Windows.Forms.MessageBox]::Show("Setup saved! Launch Dynamic Isle anytime using the Dynamic Isle shortcut.", "Dynamic Isle for Windows", "OK", "Information") | Out-Null
     }
-    $form.Close()
+
+    # Switch wizard to final completion page
+    foreach ($ctrl in @($form.Controls)) {
+        if ($ctrl -ne $headerPanel) { $ctrl.Visible = $false }
+    }
+    $donePanel.Visible = $true
+    $donePanel.BringToFront()
 })
 $form.Controls.Add($btnSave)
+
+# Final Setup Complete Page (shown after installation & saving settings)
+$donePanel = New-Object System.Windows.Forms.Panel
+$donePanel.Location = New-Object System.Drawing.Point(18, 94)
+$donePanel.Size = New-Object System.Drawing.Size(468, 444)
+$donePanel.BackColor = $bgDark
+$donePanel.Visible = $false
+$form.Controls.Add($donePanel)
+
+$lblDoneTitle = New-Object System.Windows.Forms.Label
+$lblDoneTitle.Text = "Setup Installed Successfully!"
+$lblDoneTitle.Font = New-Object System.Drawing.Font("Segoe UI", 14, [System.Drawing.FontStyle]::Bold)
+$lblDoneTitle.ForeColor = [System.Drawing.Color]::FromArgb(64, 192, 87)
+$lblDoneTitle.Location = New-Object System.Drawing.Point(10, 18)
+$lblDoneTitle.Size = New-Object System.Drawing.Size(448, 32)
+$donePanel.Controls.Add($lblDoneTitle)
+
+$lblDoneDesc = New-Object System.Windows.Forms.Label
+$lblDoneDesc.Text = "Dynamic Isle for Windows is configured with your browser, delay, theme, glow, and shortcuts.`r`nHover or click the top pill (or press Alt+I) anytime to open it."
+$lblDoneDesc.ForeColor = $fgMuted
+$lblDoneDesc.Font = New-Object System.Drawing.Font("Segoe UI", 9.8)
+$lblDoneDesc.Location = New-Object System.Drawing.Point(10, 58)
+$lblDoneDesc.Size = New-Object System.Drawing.Size(448, 54)
+$donePanel.Controls.Add($lblDoneDesc)
+
+$creatorBox = New-Object System.Windows.Forms.Panel
+$creatorBox.Location = New-Object System.Drawing.Point(10, 140)
+$creatorBox.Size = New-Object System.Drawing.Size(448, 132)
+$creatorBox.BackColor = $cardDark
+$donePanel.Controls.Add($creatorBox)
+
+$instaUrl = "https://www.instagram.com/m.uzairx.3?hvrq=amM1MWdjcGNmeDA3&utm_source=qr"
+$boldCreatorFont = New-Object System.Drawing.Font("Segoe UI", 11.5, [System.Drawing.FontStyle]::Bold)
+$boldLinkFont = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
+
+$lblMadeBy = New-Object System.Windows.Forms.LinkLabel
+$lblMadeBy.Text = "This was made by Mohammad Uzair, IG - @m.uzairx.3"
+$lblMadeBy.Font = $boldCreatorFont
+$lblMadeBy.LinkColor = [System.Drawing.Color]::White
+$lblMadeBy.ActiveLinkColor = [System.Drawing.Color]::FromArgb(255, 135, 182)
+$lblMadeBy.VisitedLinkColor = [System.Drawing.Color]::White
+$lblMadeBy.LinkBehavior = [System.Windows.Forms.LinkBehavior]::HoverUnderline
+$lblMadeBy.Location = New-Object System.Drawing.Point(16, 22)
+$lblMadeBy.Size = New-Object System.Drawing.Size(416, 44)
+$lblMadeBy.Add_LinkClicked({ Start-Process $instaUrl })
+$creatorBox.Controls.Add($lblMadeBy)
+
+$lnkFollow = New-Object System.Windows.Forms.LinkLabel
+$lnkFollow.Text = "Click to follow the creator"
+$lnkFollow.Font = $boldLinkFont
+$lnkFollow.LinkColor = [System.Drawing.Color]::FromArgb(255, 117, 168)
+$lnkFollow.ActiveLinkColor = [System.Drawing.Color]::White
+$lnkFollow.VisitedLinkColor = [System.Drawing.Color]::FromArgb(255, 117, 168)
+$lnkFollow.LinkBehavior = [System.Windows.Forms.LinkBehavior]::AlwaysUnderline
+$lnkFollow.Location = New-Object System.Drawing.Point(16, 78)
+$lnkFollow.Size = New-Object System.Drawing.Size(416, 28)
+$lnkFollow.Add_LinkClicked({ Start-Process $instaUrl })
+$creatorBox.Controls.Add($lnkFollow)
+
+$btnDone = New-Object System.Windows.Forms.Button
+$btnDone.Text = "Done"
+$btnDone.Location = New-Object System.Drawing.Point(346, 396)
+$btnDone.Size = New-Object System.Drawing.Size(112, 36)
+$btnDone.FlatStyle = "Flat"
+$btnDone.BackColor = $accentBg
+$btnDone.ForeColor = [System.Drawing.Color]::White
+$btnDone.Font = New-Object System.Drawing.Font("Segoe UI", 10, [System.Drawing.FontStyle]::Bold)
+$btnDone.Add_Click({ $form.Close() })
+$donePanel.Controls.Add($btnDone)
 
 [void]$form.ShowDialog()

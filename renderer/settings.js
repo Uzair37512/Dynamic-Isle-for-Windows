@@ -291,6 +291,26 @@
     btnQuit.addEventListener('click', () => api.quitApp());
   }
 
+  const instaProfileUrl = 'https://www.instagram.com/m.uzairx.3?hvrq=amM1MWdjcGNmeDA3&utm_source=qr';
+  const openInstaProfile = (e) => {
+    if (e) e.preventDefault();
+    api.openSite({ url: instaProfileUrl });
+  };
+  const creatorCard = document.getElementById('creatorLinkCard');
+  const lnkCreator = document.getElementById('lnkCreatorInsta');
+  if (creatorCard) {
+    creatorCard.addEventListener('click', openInstaProfile);
+    creatorCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') openInstaProfile(e);
+    });
+  }
+  if (lnkCreator) {
+    lnkCreator.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openInstaProfile(e);
+    });
+  }
+
   api.onConfigChanged((cfg) => {
     config = cfg;
     applyAll();
