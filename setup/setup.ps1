@@ -412,25 +412,30 @@ $donePanel.Controls.Add($lblDoneDesc)
 
 $creatorBox = New-Object System.Windows.Forms.Panel
 $creatorBox.Location = New-Object System.Drawing.Point(10, 140)
-$creatorBox.Size = New-Object System.Drawing.Size(448, 132)
+$creatorBox.Size = New-Object System.Drawing.Size(448, 152)
 $creatorBox.BackColor = $cardDark
 $donePanel.Controls.Add($creatorBox)
 
-$instaUrl = "https://www.instagram.com/m.uzairx.3?hvrq=amM1MWdjcGNmeDA3&utm_source=qr"
-$boldCreatorFont = New-Object System.Drawing.Font("Segoe UI", 11.5, [System.Drawing.FontStyle]::Bold)
+$instaUrl = "https://www.instagram.com/m.uzairx.3/"
+$boldCreatorFont = New-Object System.Drawing.Font("Segoe UI", 12, [System.Drawing.FontStyle]::Bold)
+$boldIgFont = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
 $boldLinkFont = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
 
-$lblMadeBy = New-Object System.Windows.Forms.LinkLabel
-$lblMadeBy.Text = "This was made by Mohammad Uzair, IG - @m.uzairx.3"
+$lblMadeBy = New-Object System.Windows.Forms.Label
+$lblMadeBy.Text = "Creator Credits - Mohammad Uzair"
 $lblMadeBy.Font = $boldCreatorFont
-$lblMadeBy.LinkColor = [System.Drawing.Color]::White
-$lblMadeBy.ActiveLinkColor = [System.Drawing.Color]::FromArgb(255, 135, 182)
-$lblMadeBy.VisitedLinkColor = [System.Drawing.Color]::White
-$lblMadeBy.LinkBehavior = [System.Windows.Forms.LinkBehavior]::HoverUnderline
-$lblMadeBy.Location = New-Object System.Drawing.Point(16, 22)
-$lblMadeBy.Size = New-Object System.Drawing.Size(416, 44)
-$lblMadeBy.Add_LinkClicked({ Start-Process $instaUrl })
+$lblMadeBy.ForeColor = [System.Drawing.Color]::White
+$lblMadeBy.Location = New-Object System.Drawing.Point(16, 18)
+$lblMadeBy.Size = New-Object System.Drawing.Size(416, 28)
 $creatorBox.Controls.Add($lblMadeBy)
+
+$lblIgHandle = New-Object System.Windows.Forms.Label
+$lblIgHandle.Text = "IG - @m.uzairx.3"
+$lblIgHandle.Font = $boldIgFont
+$lblIgHandle.ForeColor = [System.Drawing.Color]::FromArgb(226, 230, 240)
+$lblIgHandle.Location = New-Object System.Drawing.Point(16, 52)
+$lblIgHandle.Size = New-Object System.Drawing.Size(416, 24)
+$creatorBox.Controls.Add($lblIgHandle)
 
 $lnkFollow = New-Object System.Windows.Forms.LinkLabel
 $lnkFollow.Text = "Click to follow the creator"
@@ -439,7 +444,7 @@ $lnkFollow.LinkColor = [System.Drawing.Color]::FromArgb(255, 117, 168)
 $lnkFollow.ActiveLinkColor = [System.Drawing.Color]::White
 $lnkFollow.VisitedLinkColor = [System.Drawing.Color]::FromArgb(255, 117, 168)
 $lnkFollow.LinkBehavior = [System.Windows.Forms.LinkBehavior]::AlwaysUnderline
-$lnkFollow.Location = New-Object System.Drawing.Point(16, 78)
+$lnkFollow.Location = New-Object System.Drawing.Point(16, 92)
 $lnkFollow.Size = New-Object System.Drawing.Size(416, 28)
 $lnkFollow.Add_LinkClicked({ Start-Process $instaUrl })
 $creatorBox.Controls.Add($lnkFollow)

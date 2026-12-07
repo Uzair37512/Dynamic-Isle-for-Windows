@@ -291,7 +291,7 @@
     btnQuit.addEventListener('click', () => api.quitApp());
   }
 
-  const instaProfileUrl = 'https://www.instagram.com/m.uzairx.3?hvrq=amM1MWdjcGNmeDA3&utm_source=qr';
+  const instaProfileUrl = 'https://www.instagram.com/m.uzairx.3/';
   const openInstaProfile = (e) => {
     if (e) e.preventDefault();
     api.openSite({ url: instaProfileUrl });

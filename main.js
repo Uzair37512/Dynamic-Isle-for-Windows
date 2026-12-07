@@ -321,6 +321,17 @@ function createSettingsWindow(initialTab = 'appearance') {
     }
   });
 
+  settingsWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) openInSelectedBrowser(url);
+    return { action: 'deny' };
+  });
+  settingsWindow.webContents.on('will-navigate', (e, url) => {
+    if (/^https?:\/\//i.test(url)) {
+      e.preventDefault();
+      openInSelectedBrowser(url);
+    }
+  });
+
   settingsWindow.on('closed', () => {
     settingsWindow = null;
   });
